@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Ferramentas de Química{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='QuimCal.jpeg') }}">
+    <script src="{{ url_for('static', filename='equipe.js') }}" defer></script>
+    <link href="{{ url_for('static', filename='bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <script src="{{ url_for('static', filename='bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+    {% block scripts %}<script src="{{ url_for('static', filename='app.js') }}" defer></script>{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    <a class="atalho-conteudo" href="#conteudo">Ir para o conteúdo</a>
+    <header class="cabecalho">
+        <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Navegação principal">
+            <div class="container-fluid largura-site">
+                <a class="navbar-brand marca" href="{{ url_for('inicio') }}" aria-label="QuimCalc — início"{% if request.endpoint == 'inicio' %} aria-current="page"{% endif %}>
+                    <span class="marca__imagem"><img src="{{ url_for('static', filename='QuimCal.jpeg') }}" width="44" height="44" alt=""></span>
+                    <span>QuimCalc</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar" aria-controls="collapsibleNavbar" aria-expanded="false" aria-label="Abrir ou recolher menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="collapsibleNavbar">
+                    <ul class="navbar-nav navegacao__lista">
+                        {% for rota, nome in [
+                            ('index', 'Consulta de elementos'),
+                            ('pagina_analise', 'Análise de fórmulas'),
+                            ('pagina_estequiometria', 'Estequiometria'),
+                            ('pagina_solucoes', 'Preparo de Soluções')
+                        ] %}
+                        <li class="nav-item navegacao__item">
+                            <a class="navegacao__link" href="{{ url_for(rota) }}"{% if request.endpoint == rota %} aria-current="page"{% endif %}>{{ nome }}</a>
+                        </li>
+                        {% endfor %}
+                        <li class="nav-item">
+                            <button class="botao botao--equipe" type="button" id="abrir-equipe" aria-haspopup="dialog" aria-controls="sobre-equipe">Sobre a equipe</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="conteudo largura-site{% if request.endpoint != 'inicio' %} conteudo--ferramenta{% endif %}" id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
+    <footer class="rodape">
+        <p class="rodape__texto">QuimCalc: ferramentas educacionais para o estudo de Química no Ensino Médio.</p>
+    </footer>
+    {% include 'equipe.html' %}
+</body>
+</html>

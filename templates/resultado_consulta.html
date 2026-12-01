@@ -1,0 +1,74 @@
+<header class="elemento-cabecalho">
+    <p class="elemento-simbolo"><span class="visually-hidden">Símbolo químico: </span>{{ simbolo }}</p>
+    <h2 id="resultado-titulo" tabindex="-1">{{ nome }}</h2>
+</header>
+
+<div class="consulta-resultado">
+    <table class="tabela consulta-resultado__propriedades">
+        <caption>Propriedades do elemento {{ simbolo }}</caption>
+        <tbody>
+            {% for titulo, valor in propriedades.items() %}
+                <tr>
+                    <th scope="row">{{ titulo }}</th>
+                    <td>{% if titulo == "Nome" %}{{ nome }}{% else %}{{ valor }}{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <section class="atomo" aria-labelledby="atomo-titulo">
+        <h3 id="atomo-titulo">Modelo atômico</h3>
+        <p class="atomo__identidade"><strong class="atomo__nome">{{ nome }}</strong> <span>· Átomo neutro</span></p>
+
+        <svg class="atomo__diagrama" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 328"
+             role="img" aria-labelledby="atomo-svg-titulo">
+            <title id="atomo-svg-titulo">Núcleo e elétrons de {{ nome }} distribuídos em {{ camadas|length }} {{ 'camada' if camadas|length == 1 else 'camadas' }}</title>
+            <defs>
+                <radialGradient id="atomo-gradiente" cx="34%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#d7fae9"/>
+                    <stop offset="100%" stop-color="#79bca7"/>
+                </radialGradient>
+            </defs>
+            <g transform="translate(164 164)">
+                {% set quantidade_camadas = camadas|length %}
+                {% set passo = [34, 96 / (quantidade_camadas - 1)]|min if quantidade_camadas > 1 else 0 %}
+                {% for camada, eletrons in camadas %}
+                    {% set raio = (50 + loop.index0 * passo)|round(2) if quantidade_camadas > 1 else 84 %}
+                    <circle class="atomo__orbita" r="{{ raio }}"/>
+                    <g class="atomo__eletrons" data-giro="">
+                        {% for indice in range(eletrons) %}
+                            {% set angulo = (indice * 360 / eletrons + camada * 17)|round(2) %}
+                            <circle cx="{{ raio }}" r="3.2" transform="rotate({{ angulo }})"/>
+                        {% endfor %}
+                    </g>
+                {% endfor %}
+                <circle class="atomo__halo" r="39"/>
+                <circle class="atomo__nucleo" r="32" fill="url(#atomo-gradiente)"/>
+                <text class="atomo__simbolo" text-anchor="middle" dominant-baseline="central">{{ simbolo }}</text>
+            </g>
+        </svg>
+
+        <div class="atomo__controles" hidden>
+            <button class="botao botao--secundario" type="button" data-pausa>Pausar</button>
+            <label class="atomo__velocidade">
+                Velocidade
+                <select class="campo">
+                    <option value="0.5">0,5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                </select>
+            </label>
+        </div>
+
+        <p class="atomo__particulas">
+            <span><strong>{{ numero_atomico }}</strong> {{ 'próton' if numero_atomico == 1 else 'prótons' }}</span>
+            <span><strong>{{ numero_atomico }}</strong> {{ 'elétron' if numero_atomico == 1 else 'elétrons' }}</span>
+        </p>
+        <ul class="atomo__camadas" aria-label="Elétrons por camada">
+            {% for camada, eletrons in camadas %}
+                <li><strong>{{ 'KLMNOPQ'[camada - 1] }}</strong> {{ eletrons }}</li>
+            {% endfor %}
+        </ul>
+        <p class="atomo__nota">Modelo didático fora de escala. Os anéis indicam as camadas eletrônicas.</p>
+    </section>
+</div>

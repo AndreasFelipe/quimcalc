@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Consultar Elemento | QuimCalc{% endblock %}
+{% block conteudo %}
+    <header class="pagina-cabecalho">
+        <h1>Consulta de Elementos</h1>
+    </header>
+    <div class="painel painel--formulario">
+        <form id="formulario" action="{{ url_for('renderizar_consulta') }}" method="post">
+            <label class="rotulo" for="consulta">Símbolo ou nome do elemento</label>
+            <div class="campos-busca">
+                <input class="campo" type="text" name="consulta" id="consulta" placeholder="H ou hidrogênio" aria-describedby="ajuda" spellcheck="false">
+                <button class="botao botao--principal" type="submit" id="botao">Consultar</button>
+            </div>
+            <p class="ajuda" id="ajuda">Experimente H ou hidrogênio. Letras maiúsculas e minúsculas são aceitas. Preserve os acentos dos nomes.</p>
+        </form>
+    </div>
+    <details class="dobravel" id="painel">
+        <summary>Elementos disponíveis</summary>
+        <fieldset class="dobravel__conteudo" id="lista-elementos">
+            <legend>Selecione para preencher e consultar.</legend>
+            <ul>
+                {% for nome, simbolo in nomes.items() %}
+                    <li><button class="botao botao--secundario" type="submit" name="consulta" form="formulario" value="{{ nome }}">{{ nome | capitalize }} ({{ simbolo }})</button></li>
+                {% endfor %}
+            </ul>
+        </fieldset>
+    </details>
+    <noscript><p class="mensagem">Ative o JavaScript para exibir o resultado nesta página.</p></noscript>
+    <div id="estado-consulta" class="mensagem" role="status"></div>
+    <div id="resultado" class="resultado"></div>
+{% endblock %}

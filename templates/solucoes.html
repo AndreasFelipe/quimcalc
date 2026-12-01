@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Preparo de Soluções | QuimCalc{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='solucoes.js') }}" defer></script>{% endblock %}
+{% block conteudo %}
+    <header class="pagina-cabecalho">
+        <h1>Preparo de Soluções</h1>
+        <p>Calcule as quantidades necessárias para preparar uma solução.</p>
+    </header>
+    <form class="painel painel--formulario" id="formulario-solucoes" action="{{ url_for('renderizar_solucoes') }}" method="post">
+        <fieldset id="campos-solucoes">
+            <legend>Dados do preparo</legend>
+            <fieldset class="modos-preparo">
+                <legend>Como deseja preparar a solução?</legend>
+                <div class="modos-preparo__opcoes">
+                    <label><input type="radio" name="modo" value="solido" checked> A partir de um soluto sólido</label>
+                    <label><input type="radio" name="modo" value="diluicao"> Por diluição de uma solução existente</label>
+                </div>
+            </fieldset>
+            <div class="campos-preparo">
+                <fieldset id="modo-solido">
+                    <legend>Soluto</legend>
+                    <label class="rotulo" for="formula">Fórmula química</label>
+                    <input class="campo" id="formula" name="formula" type="text" placeholder="NaCl" spellcheck="false" autocapitalize="off">
+                </fieldset>
+                <fieldset id="modo-diluicao" hidden disabled>
+                    <legend>Solução estoque</legend>
+                    <label class="rotulo" for="estoque">Concentração da solução estoque (mol/L)</label>
+                    <input class="campo" id="estoque" name="estoque" type="text" inputmode="decimal" placeholder="2,00">
+                </fieldset>
+                <div>
+                    <label class="rotulo" for="concentracao">Concentração desejada (mol/L)</label>
+                    <input class="campo" id="concentracao" name="concentracao" type="text" inputmode="decimal" placeholder="0,20">
+                </div>
+                <div class="campos-volume">
+                    <label class="rotulo" for="volume">Volume final desejado
+                        <input class="campo" id="volume" name="volume" type="text" inputmode="decimal" placeholder="500">
+                    </label>
+                    <label class="rotulo" for="unidade">Unidade de volume
+                        <select class="campo" id="unidade" name="unidade"><option value="mL">mL</option><option value="L">L</option></select>
+                    </label>
+                </div>
+            </div>
+            <p class="ajuda">Use vírgula ou ponto decimal, sem separador de milhares.</p>
+            <button class="botao botao--principal" type="submit">Calcular</button>
+        </fieldset>
+    </form>
+    <p class="nota-ferramenta">Os cálculos consideram as concentrações informadas e, no modo sólido, o soluto puro com dissolução completa. A ferramenta não verifica estado físico ou solubilidade.</p>
+    <noscript><p class="mensagem">Ative o JavaScript para alternar os modos e exibir o resultado nesta página.</p></noscript>
+    <div id="resultado" class="resultado" role="status"></div>
+{% endblock %}
