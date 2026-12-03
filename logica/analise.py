@@ -1,12 +1,63 @@
 from math import fsum
 from string import ascii_letters, digits
 
-from periodictable import formula
+from periodictable import elements, formula
 from pyparsing import ParseBaseException
+
+from dados.nomes import simbolo_nome
 
 
 SUBSCRITOS = str.maketrans("₀₁₂₃₄₅₆₇₈₉·", "0123456789+")
 CARACTERES = frozenset(ascii_letters + digits + "()[]{}+-. \t\r\n")
+
+# Isótopos do hidrogênio com nome próprio: (nome curto, descrição completa).
+ISOTOPOS_HIDROGENIO = {
+    1: ("prótio", "prótio, hidrogênio-1"),
+    2: ("deutério", "deutério, hidrogênio-2"),
+    3: ("trítio", "trítio, hidrogênio-3"),
+}
+
+# Ânions monoatômicos usuais: (símbolo, carga) -> nome com o sufixo -eto.
+ANIONS = {
+    ("H", -1): "hidreto",
+    ("F", -1): "fluoreto",
+    ("Cl", -1): "cloreto",
+    ("Br", -1): "brometo",
+    ("I", -1): "iodeto",
+    ("O", -2): "óxido",
+    ("S", -2): "sulfeto",
+    ("Se", -2): "seleneto",
+    ("Te", -2): "telureto",
+    ("N", -3): "nitreto",
+    ("P", -3): "fosfeto",
+    ("As", -3): "arseneto",
+    ("C", -4): "carbeto",
+}
+
+
+def nomear(atomo):
+    """Devolve o nome em português de um elemento, isótopo ou íon."""
+    simbolo = elements[atomo.number].symbol
+    nome = simbolo_nome.get(simbolo, atomo.name or simbolo).lower()
+    isotopo = getattr(atomo, "isotope", None)
+    carga = getattr(atomo, "charge", 0) or 0
+
+    if isotopo is not None and simbolo == "H" and isotopo in ISOTOPOS_HIDROGENIO:
+        curto, completo = ISOTOPOS_HIDROGENIO[isotopo]
+    elif isotopo is not None:
+        curto = completo = f"{nome}-{isotopo}"
+    else:
+        curto = completo = nome
+
+    if carga == 0:
+        return completo
+
+    texto_carga = f"carga {abs(carga)}{'+' if carga > 0 else '−'}"
+    if carga > 0:
+        return f"cátion {curto}, {texto_carga}"
+    if isotopo is None and (simbolo, carga) in ANIONS:
+        return f"ânion {ANIONS[simbolo, carga]}, {texto_carga}"
+    return f"ânion {curto}, {texto_carga}"
 
 
 def analisar(texto):
@@ -44,6 +95,7 @@ def analisar(texto):
         contribuicao = quantidade * massa
         composicao.append({
             "simbolo": str(atomo),
+            "nome": nomear(atomo),
             "quantidade": quantidade,
             "massa": massa,
             "contribuicao": contribuicao,
