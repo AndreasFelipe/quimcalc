@@ -26,8 +26,8 @@
 {% block conteudo %}
     <header class="pagina-cabecalho">
         <h1>Estequiometria</h1>
-        <p>Use os coeficientes de uma equação química já balanceada. Informe cada fórmula sem o coeficiente antes dela. Não é necessário digitar a equação completa.</p>
-        <p>Reagentes não informados serão considerados disponíveis em quantidade suficiente. Esta ferramenta não verifica o balanceamento nem a viabilidade da reação.</p>
+        <p>Não é necessário inserir a equação química completa, sendo necessário inserir apenas o coeficiente estequiométrico de cada substância, sua respectiva fórmula e a quantidade conhecida (g ou mol).</p>
+        <p>Reagentes não informados serão considerados disponíveis em quantidade suficiente. Esta ferramenta, contudo, não verifica o balanceamento nem a viabilidade da reação, necessitando que sejam fornecidos os coeficientes da equação química já balanceada.</p>
     </header>
     <form class="painel painel--formulario" id="formulario-estequiometria" action="{{ url_for('renderizar_estequiometria') }}" method="post" data-max-linhas="{{ max_linhas }}">
         <fieldset id="campos-estequiometria">

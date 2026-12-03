@@ -12,6 +12,12 @@ let animacoes = [];
 let pausado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let velocidade = "1";
 
+// Leva a tela suavemente até o resultado (instantâneo se o usuário preferir menos movimento).
+function rolarParaResultado() {
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultado.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+}
+
 function iniciarModeloAtomico() {
     const controles = resultado.querySelector(".atomo__controles");
     if (!controles || !Element.prototype.animate) return;
@@ -86,7 +92,8 @@ formulario.addEventListener("submit", async (evento) => {
             estado.classList.add("visually-hidden");
             const titulo = resultado.querySelector("#resultado-titulo");
             estado.textContent = painel ? `Resultado da consulta de ${titulo.textContent} disponível.` : "Resultado da análise disponível.";
-            if (usouLista) titulo.focus();
+            if (usouLista) titulo.focus({ preventScroll: true });
+            rolarParaResultado();
         } else {
             estado.textContent = conteudo;
         }

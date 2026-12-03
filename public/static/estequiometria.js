@@ -3,6 +3,12 @@
 const formulario = document.getElementById("formulario-estequiometria");
 const campos = document.getElementById("campos-estequiometria");
 const resultado = document.getElementById("resultado");
+
+// Leva a tela suavemente até o resultado (instantâneo se o usuário preferir menos movimento).
+function rolarParaResultado() {
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultado.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+}
 const aviso = document.getElementById("aviso-linhas");
 const grupos = {
     conhecida: document.getElementById("conhecidas"),
@@ -63,8 +69,12 @@ formulario.addEventListener("submit", async (evento) => {
         const resposta = await fetch(formulario.action, { method: "POST", body: dados });
         if (resposta.status >= 500) throw new Error("Falha no servidor");
         const conteudo = await resposta.text();
-        if (resposta.ok) resultado.innerHTML = conteudo;
-        else resultado.textContent = conteudo;
+        if (resposta.ok) {
+            resultado.innerHTML = conteudo;
+            rolarParaResultado();
+        } else {
+            resultado.textContent = conteudo;
+        }
     } catch {
         resultado.textContent = "Não foi possível receber a resposta. Tente novamente.";
     } finally {

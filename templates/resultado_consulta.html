@@ -10,14 +10,14 @@
             {% for titulo, valor in propriedades.items() %}
                 <tr>
                     <th scope="row">{{ titulo }}</th>
-                    <td>{% if titulo == "Nome" %}{{ nome }}{% else %}{{ valor }}{% endif %}</td>
+                    <td>{% if titulo == "Nome" %}{{ nome }}{% else %}{{ valor | capitalize}}{% endif %}</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
     <section class="atomo" aria-labelledby="atomo-titulo">
-        <h3 id="atomo-titulo">Modelo atômico</h3>
-        <p class="atomo__identidade"><strong class="atomo__nome">{{ nome }}</strong> <span>· Átomo neutro</span></p>
+        <h3 id="atomo-titulo">Modelo atômico de Rutherford</h3>
+        <p class="atomo__identidade"><span>Átomo neutro de</span> <strong class="atomo__nome">{{ nome }}</strong></p>
 
         <svg class="atomo__diagrama" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 328"
              role="img" aria-labelledby="atomo-svg-titulo">

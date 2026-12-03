@@ -15,7 +15,7 @@
     --alerta: #ffd9d0;
     --raio: 15px;
     --raio-menor: 9px;
-    --largura: 73rem;
+    --largura: 80rem;
     --margem: clamp(1rem, 3.5vw, 2rem);
     --espaco-painel: clamp(1rem, 3vw, 1.75rem);
     --fonte-titulo: Georgia, "Times New Roman", serif;
@@ -23,6 +23,15 @@
 }
 
 /* Estrutura, leitura e navegação */
+/* Em monitores largos, tudo (texto, caixas e espaçamentos) cresce na mesma
+   proporção: 16px até ~1440px de largura, chegando a 18px em ~1920px. */
+html { font-size: clamp(100%, .625rem + .4167vw, 112.5%); }
+
+/* Rolagem suave para âncoras (ex.: "Explorar ferramentas"), respeitando quem prefere menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
 body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -156,7 +165,6 @@ a:hover { color: var(--verde-claro); }
     overflow-wrap: anywhere;
 }
 
-.conteudo--ferramenta { max-width: 58rem; }
 .pagina-cabecalho { margin-bottom: clamp(1.25rem, 3vw, 1.85rem); }
 .pagina-cabecalho h1 { margin-bottom: 0; }
 .pagina-cabecalho p {
@@ -187,13 +195,6 @@ a:hover { color: var(--verde-claro); }
     background: var(--cabecalho);
 }
 
-.apresentacao__categoria {
-    color: var(--verde);
-    font-size: .875rem;
-    font-weight: 650;
-    margin-bottom: .5rem;
-}
-
 .apresentacao__titulo {
     margin-bottom: .23em;
     font-size: clamp(2.85rem, 7vw, 4.65rem);
@@ -220,9 +221,9 @@ a:hover { color: var(--verde-claro); }
 .apresentacao__marca img { width: 84%; }
 
 .ferramentas, .sobre { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
-.secao-cabecalho { margin-bottom: 1.15rem; }
+.secao-cabecalho { margin-bottom: 1.15rem; text-align: center; }
 .secao-titulo { margin-bottom: .4rem; }
-.secao-descricao, .sobre__texto {
+.sobre__texto {
     max-width: 73ch;
     color: var(--texto-suave);
 }
@@ -346,8 +347,15 @@ a:hover { color: var(--verde-claro); }
 .campos-busca {
     display: flex;
     gap: .65rem;
-    max-width: 44rem;
+    max-width: 48rem;
     margin-top: .35rem;
+}
+.campos-busca .campo { flex: 1 1 auto; width: auto; }
+.campos-busca .botao {
+    flex: 0 0 auto;
+    min-width: 8.5rem;
+    padding-inline: 1.35rem;
+    white-space: nowrap;
 }
 
 .ajuda, .nota-ferramenta {
@@ -465,7 +473,7 @@ a:hover { color: var(--verde-claro); }
     color: var(--texto);
 }
 
-.resultado { font-variant-numeric: tabular-nums; }
+.resultado { font-variant-numeric: tabular-nums; scroll-margin-top: 1rem; }
 .resultado > :last-child, .resultado-destaque > :last-child { margin-bottom: 0; }
 .resultado-destaque {
     margin-bottom: 1.15rem;
@@ -622,6 +630,19 @@ a:hover { color: var(--verde-claro); }
     .ferramentas__grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* Menu na horizontal: rótulos sempre em uma linha; entre 992 e 1200px,
+   um pouco mais compacto para caber ao lado da marca. */
+@media (min-width: 992px) {
+    .navegacao__link, .navegacao__lista .botao { white-space: nowrap; }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .cabecalho .largura-site { column-gap: .75rem; }
+    .navegacao__lista { gap: .2rem; }
+    .navegacao__link { padding-inline: .5rem; font-size: .88rem; }
+    .navegacao__lista .botao { padding-inline: .75rem; font-size: .88rem; }
+}
+
 @media (max-width: 991.98px) {
     .navegacao__lista { align-items: stretch; margin-top: .65rem; }
     .navegacao__lista .botao { margin: .35rem 0 .15rem; }
@@ -639,9 +660,84 @@ a:hover { color: var(--verde-claro); }
 
 @media (max-width: 25rem) {
     .campos-busca { flex-direction: column; }
+    .campos-busca .botao { width: 100%; }
     .campos-volume { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
     .tabela th, .tabela td { padding-inline: .48rem; }
     .tabela--consumo { font-size: .875rem; }
     .tabela--consumo th, .tabela--consumo td { padding-inline: .35rem; }
     .consulta-resultado__propriedades th { width: 53%; }
+}
+
+/* Telas largas: distribui o conteúdo pela largura disponível, evitando
+   blocos de texto curtos encostados à esquerda e caixas vazias à direita. */
+@media (min-width: 62rem) {
+    .apresentacao { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 5vw, 4.5rem); }
+    .apresentacao__descricao { max-width: 66ch; font-size: clamp(1.15rem, .8rem + .55vw, 1.3rem); }
+    .apresentacao__marca { width: clamp(12rem, 18vw, 16rem); }
+
+    .pagina-cabecalho p { max-width: 80ch; font-size: 1.06rem; }
+
+    /* Cabeçalhos com dois parágrafos de instrução (ex.: Estequiometria):
+       lado a lado, cada um com largura confortável de leitura. */
+    .pagina-cabecalho:has(> p + p) {
+        --vao: clamp(1.5rem, 3.5vw, 3rem);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--vao);
+        align-items: start;
+    }
+    .pagina-cabecalho:has(> p + p) h1 { grid-column: 1 / -1; }
+    .pagina-cabecalho:has(> p + p) p { max-width: none; }
+    .pagina-cabecalho:has(> p + p) p + p {
+        /* Linha divisória no meio do vão, texto alinhado ao início da coluna. */
+        margin-inline-start: calc(var(--vao) / -2);
+        padding-inline-start: calc(var(--vao) / 2);
+        border-inline-start: 1px solid var(--borda);
+    }
+
+    /* Busca (consulta e análise): campo à esquerda, ajuda ao lado. */
+    .painel--formulario > form:has(> .campos-busca) {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        column-gap: clamp(1.25rem, 3vw, 2.5rem);
+        align-items: center;
+    }
+    .painel--formulario > form > .rotulo { grid-column: 1; }
+    .painel--formulario > form > .campos-busca { grid-column: 1; max-width: none; }
+    .painel--formulario > form > .ajuda {
+        grid-column: 2;
+        grid-row: 2;
+        margin: .35rem 0 0;
+        padding-inline-start: clamp(1.25rem, 3vw, 2.5rem);
+        border-inline-start: 1px solid var(--borda);
+    }
+
+    /* Preparo de soluções: campos lado a lado. */
+    .campos-preparo {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(8rem, .55fr);
+        align-items: end;
+        gap: .8rem clamp(.8rem, 2vw, 1.5rem);
+        max-width: none;
+    }
+    .campos-preparo > fieldset[hidden] { display: none; }
+    .campos-volume { display: contents; }
+
+    .ajuda, .nota-ferramenta { max-width: 100ch; }
+}
+
+/* Seções da página inicial: título à esquerda, texto à direita. */
+@media (min-width: 75rem) {
+    .sobre {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: clamp(1.5rem, 4vw, 3.5rem);
+        align-items: baseline;
+    }
+    .sobre .secao-titulo { margin: 0; }
+    .sobre__texto { max-width: none; }
+    .sobre__texto { font-size: 1.06rem; }
+    .secao-cabecalho { margin-bottom: 1.5rem; }
+    .sobre { padding-top: 1.75rem; }
+    .sobre .secao-titulo { grid-row: span 2; }
+    .sobre__texto { grid-column: 2; }
 }
