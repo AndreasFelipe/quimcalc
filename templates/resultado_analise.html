@@ -11,7 +11,7 @@
     <thead><tr><th scope="col">Espécie</th><th scope="col">Quantidade de átomos</th></tr></thead>
     <tbody>
         {% for item in composicao %}
-            <tr><th scope="row">{{ item.simbolo }} ({{ nome.get(item.simbolo)|lower }})</th><td>{{ item.quantidade }}</td></tr>
+            <tr><th scope="row">{{ item.simbolo }} ({{ item.nome }})</th><td>{{ item.quantidade }}</td></tr>
         {% endfor %}
     </tbody>
 </table>

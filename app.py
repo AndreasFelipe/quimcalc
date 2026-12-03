@@ -5,7 +5,6 @@ from logica.solucoes import calcular_solucao
 from logica.estequiometria import MAX_LINHAS, calcular, ler_linhas
 
 from dados.nomes import NOMES
-from dados.nomes import simbolo_nome
 
 
 app = Flask(__name__)
@@ -74,7 +73,7 @@ def renderizar_analise():
     except RecursionError:
         return Response("A fórmula contém níveis demais de parênteses. Simplifique os grupos.", status=400, mimetype="text/plain")
 
-    return render_template("resultado_analise.html", **dados, nome=simbolo_nome)
+    return render_template("resultado_analise.html", **dados)
 
 
 @app.post("/consultar")
